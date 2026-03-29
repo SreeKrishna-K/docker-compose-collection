@@ -1,0 +1,24 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ollama.rule=Host(`ai.sreekrishna.cloud`)"
+      - "traefik.http.routers.ollama.entrypoints=websecure"
+      - "traefik.http.routers.ollama.tls=true"
+      - "traefik.http.routers.ollama.tls.certresolver=letsencrypt"
+      - "traefik.http.services.ollama.loadbalancer.server.port=11434"
+      - "traefik.http.middlewares.ollama-auth.basicauth.users=${OLLAMA_AUTH_USERS}"
+      - "traefik.http.routers.ollama.middlewares=ollama-auth"
+    networks:
+      - proxy
+
+volumes:
+  ollama:
+
+networks:
+  proxy:
+    external: true

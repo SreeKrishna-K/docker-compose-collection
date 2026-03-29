@@ -1,0 +1,25 @@
+services:
+  wiki:
+    image: ghcr.io/requarks/wiki:2
+    restart: unless-stopped
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: aws-1-ap-northeast-2.pooler.supabase.com
+      DB_PORT: 5432
+      DB_USER: postgres.bbsezpymnhsiijwugknh
+      DB_PASS: ${DB_PASS}
+      DB_NAME: postgres
+      DB_SSL: "false"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.wiki.rule=Host(`wiki.sreekrishna.cloud`)"
+      - "traefik.http.routers.wiki.entrypoints=websecure"
+      - "traefik.http.routers.wiki.tls=true"
+      - "traefik.http.routers.wiki.tls.certresolver=letsencrypt"
+      - "traefik.http.services.wiki.loadbalancer.server.port=3000"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
